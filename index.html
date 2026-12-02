@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>小书灵 · 手机端学习伴侣</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="desktop-backdrop">
+    <div class="phone-shell" id="phoneShell">
+      <!-- Realistic Phone Status Bar (visible on PC preview) -->
+      <div class="phone-status-bar">
+        <span id="clockTime">22:15</span>
+        <div class="dynamic-island"></div>
+        <span>5G · 100%</span>
+      </div>
+
+      <div class="grain"></div>
+
+      <!-- Mobile Top Masthead -->
+      <header class="m-header">
+        <div class="m-brand">
+          <span class="seal">书</span>
+          <div>
+            <div class="m-title">小书灵</div>
+            <div class="m-sub">MOBILE ATELIER</div>
+          </div>
+        </div>
+        <div class="m-header-actions">
+          <button class="icon-circle" id="btnRemind" title="唤醒灵宠提醒">
+            <svg class="svg-icon" viewBox="0 0 24 24">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              <circle cx="18" cy="5" r="2.2" fill="var(--vermilion)" stroke="none"/>
+            </svg>
+          </button>
+          <button class="icon-circle" id="btnTheme" title="切换昼夜模式"></button>
+        </div>
+      </header>
+
+      <!-- Floating Companion Banner (DeepSeek 鲸鱼娘 / 灵宠) -->
+      <div class="pet-strip" id="petStrip">
+        <div class="pet-avatar-wrap" id="petAvatarBtn">
+          <img src="/deepseek_girl.png" alt="大肥鱼娘" class="pet-img" id="petImg" />
+        </div>
+        <div class="pet-bubble">
+          <div class="pet-bubble-title" id="petTitle">DeepSeek 鲸鱼娘 · 伴学中</div>
+          <div class="pet-bubble-msg" id="petMsg">本鲸鱼已就位！点我可以给你加油打气哦～</div>
+        </div>
+      </div>
+
+      <!-- Scrollable Mobile Content -->
+      <main class="m-main" id="mMain">
+        <!-- TAB 1: FOCUS -->
+        <section class="m-page active" id="page-focus">
+          <div class="ledger">
+            <div class="ledger-cell">
+              <div class="ledger-k">今日专注</div>
+              <div class="ledger-v" id="kpiMins">0m</div>
+            </div>
+            <div class="ledger-cell">
+              <div class="ledger-k">完成任务</div>
+              <div class="ledger-v" id="kpiTasks">0 项</div>
+            </div>
+            <div class="ledger-cell">
+              <div class="ledger-k">连续打卡</div>
+              <div class="ledger-v" id="kpiStreak">0 天</div>
+            </div>
+          </div>
+
+          <div class="paper-card dial-card">
+            <div class="mode-tabs">
+              <button class="mode-tab active" id="segFocus">专注</button>
+              <button class="mode-tab" id="segBreak">小憩</button>
+            </div>
+
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 210 210">
+                <circle class="orbit-outer" cx="105" cy="105" r="98" />
+                <circle class="dial-track" cx="105" cy="105" r="82" />
+                <circle class="dial-progress" id="ringFg" cx="105" cy="105" r="82" stroke-dasharray="515.22" stroke-dashoffset="0" />
+              </svg>
+              <div class="dial-readout">
+                <div class="dial-time" id="timerText">25:00</div>
+                <div class="dial-state" id="timerSub">READY</div>
+              </div>
+            </div>
+
+            <select class="select" id="focusTaskSelect"></select>
+
+            <div class="row" style="width:100%;">
+              <button class="btn btn-vermilion" id="btnStartPause" style="flex:1;">开始专注</button>
+              <button class="btn" id="btnReset">重置</button>
+            </div>
+          </div>
+
+          <div class="paper-card col">
+            <div class="row" style="justify-content: space-between;">
+              <span class="section-title">今日待办</span>
+              <span class="muted">右侧一键打卡</span>
+            </div>
+            <div class="list" id="quickTasksList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PLAN & CHECK-IN -->
+        <section class="m-page" id="page-plan">
+          <div class="paper-card col">
+            <div class="section-title">长期目标</div>
+            <div class="row">
+              <input class="input" id="goalInput" placeholder="如：考研英语 / 每日阅读" />
+              <button class="btn btn-ink btn-sm" id="btnAddGoal">添加</button>
+            </div>
+            <div class="list" id="goalsList"></div>
+          </div>
+
+          <div class="paper-card col">
+            <div class="row" style="justify-content: space-between;">
+              <span class="section-title">任务清单（每项独立打卡）</span>
+              <button class="btn btn-sm" id="btnShowAllTasks">全部</button>
+            </div>
+            <div class="row">
+              <input class="input" id="taskInput" placeholder="添加任务，如：背 50 个单词" />
+              <input class="input" id="taskMinsInput" type="number" value="25" min="5" max="240" style="width:66px; text-align:center;" />
+              <button class="btn btn-vermilion btn-sm" id="btnAddTask">添加</button>
+            </div>
+            <div class="list" id="tasksList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: STATS & STAMPS -->
+        <section class="m-page" id="page-stats">
+          <div class="paper-card col">
+            <div class="row" style="justify-content: space-between;">
+              <span class="section-title">今日目标进度</span>
+              <span id="goalProgressText" class="mono-accent">0 / 120m</span>
+            </div>
+            <div class="prog-track"><div class="prog-fill" id="goalProgressFill"></div></div>
+          </div>
+
+          <div class="paper-card col">
+            <div class="row" style="justify-content: space-between;">
+              <span class="section-title">近 28 天打卡印章墙</span>
+              <span id="checkinSummaryText" class="muted">累计 0 天</span>
+            </div>
+            <div class="stamp-grid" id="checkinGrid"></div>
+          </div>
+
+          <div class="paper-card col">
+            <div class="section-title">近 7 天专注时长</div>
+            <div class="chart-wrap" id="weeklyChart"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: MUSIC -->
+        <section class="m-page" id="page-music">
+          <div class="paper-card col">
+            <div class="row" style="gap: 14px;">
+              <div class="vinyl-deck">
+                <div class="vinyl-disc" id="vinylDisc"></div>
+                <svg class="tonearm" id="tonearm" viewBox="0 0 24 40">
+                  <circle cx="18" cy="6" r="3.5" fill="var(--ink)" />
+                  <path d="M18 6 L16 24 L9 33" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linecap="round"/>
+                  <rect x="6" y="31" width="5" height="4" rx="1" fill="var(--vermilion)" transform="rotate(-35 8 33)"/>
+                </svg>
+              </div>
+              <div style="flex:1; min-width:0;">
+                <div class="muted">挑选曲目</div>
+                <select class="select" id="mobileTrackSelect" style="margin-top:4px; font-weight:600;"></select>
+              </div>
+            </div>
+
+            <div class="row">
+              <input type="range" id="musicSeek" min="0" max="0" value="0" style="flex:1;" />
+              <span id="musicTimeLabel" class="muted" style="font-family:var(--font-mono);">00:00 / 00:00</span>
+            </div>
+
+            <div class="row" style="justify-content: space-between;">
+              <button class="btn btn-sm" id="btnPrevTrack">上一首</button>
+              <button class="btn btn-vermilion btn-sm" id="btnPlayTrack" style="min-width: 84px;">播放</button>
+              <button class="btn btn-sm" id="btnNextTrack">下一首</button>
+              <select class="select" id="loopSelect" style="width: 96px; padding: 6px 8px;">
+                <option value="list">列表循环</option>
+                <option value="single">单曲循环</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="paper-card col">
+            <div class="row" style="justify-content: space-between; flex-wrap: wrap;">
+              <span class="section-title">曲目挑选</span>
+              <div class="row" style="gap:6px;">
+                <button class="btn btn-sm" id="btnAddAmbient">内置白噪音</button>
+                <label class="btn btn-ink btn-sm" style="cursor:pointer;">
+                  + 导入音乐
+                  <input type="file" id="audioFileInput" accept="audio/*" multiple hidden />
+                </label>
+              </div>
+            </div>
+            <div class="list" id="musicList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: SETTINGS -->
+        <section class="m-page" id="page-settings">
+          <div class="paper-card col">
+            <div class="section-title">伴学灵宠设置</div>
+            <div class="row" style="justify-content: space-between;">
+              <span class="field-lbl" style="width:auto;">显示伴学灵宠</span>
+              <input type="checkbox" class="checkbox" id="chkMobilePetVisible" checked />
+            </div>
+            <div class="row">
+              <span class="field-lbl">灵宠形象</span>
+              <select class="select" id="selMobilePetSkin">
+                <option value="fish">大肥鱼娘 · DeepSeek</option>
+                <option value="owl">星轨墨灵 · Owl</option>
+                <option value="shiba">赤焰狐灵 · Kitsune</option>
+                <option value="bunny">月见玉兔 · Bunny</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="paper-card col">
+            <div class="row" style="justify-content: space-between;">
+              <span class="section-title">手机防摸鱼监督（App 黑名单）</span>
+              <input type="checkbox" class="checkbox" id="chkMobileMonitor" checked />
+            </div>
+            <div class="muted" id="mobileMonitorHint">打包成 Android APK 后，授予「使用情况权限」即可检测黑名单 App</div>
+            <button class="btn btn-sm" id="btnGrantUsage">授予使用情况访问权限</button>
+            <textarea class="input" id="txtMobileBlacklist" rows="4" style="font-family:var(--font-mono); font-size:11.5px; resize:vertical;" placeholder="每行一个包名，如 com.ss.android.ugc.aweme"></textarea>
+          </div>
+
+          <div class="paper-card col">
+            <div class="section-title">专注与提醒设置</div>
+            <div class="row"><span class="field-lbl">专注时长(分)</span><input class="input" id="inFocusMins" type="number" min="1" max="180" /></div>
+            <div class="row"><span class="field-lbl">休息时长(分)</span><input class="input" id="inBreakMins" type="number" min="1" max="60" /></div>
+            <div class="row"><span class="field-lbl">每日目标(分)</span><input class="input" id="inGoalMins" type="number" min="15" max="720" /></div>
+            <div class="row"><span class="field-lbl">每日催学</span><input class="input" id="inDailyTime" placeholder="19:30" /></div>
+            <button class="btn btn-vermilion" id="btnSaveSettings" style="margin-top:6px;">落印保存设置</button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Mobile Bottom Navigation Bar -->
+      <nav class="m-tabbar">
+        <button class="tab-btn active" data-tab="focus">
+          <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          <span>专注</span>
+        </button>
+        <button class="tab-btn" data-tab="plan">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>任务</span>
+        </button>
+        <button class="tab-btn" data-tab="stats">
+          <svg class="svg-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>印章</span>
+        </button>
+        <button class="tab-btn" data-tab="music">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>唱片</span>
+        </button>
+        <button class="tab-btn" data-tab="settings">
+          <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>设置</span>
+        </button>
+      </nav>
+
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

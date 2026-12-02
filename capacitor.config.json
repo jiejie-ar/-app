@@ -1,0 +1,6 @@
+{
+  "appId": "com.studyatelier.companion",
+  "appName": "小书灵",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
