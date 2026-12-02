@@ -31,10 +31,8 @@ jobs:
           name: study-assistant-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
       - name: Publish APK Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create v1.0.0 android/app/build/outputs/apk/debug/app-debug.apk \
-            --title "小书灵手机端 v1.0.0" \
-            --notes "自动构建的 Android Debug APK 安装包" \
-            --clobber || gh release upload v1.0.0 android/app/build/outputs/apk/debug/app-debug.apk --clobber
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: 小书灵手机端 v1.0.0
+          files: android/app/build/outputs/apk/debug/app-debug.apk
